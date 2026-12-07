@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+runs/
+mlruns/
+spark-warehouse/
+*.pt
+CLAUDE.md
+reports/

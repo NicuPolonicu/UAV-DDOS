@@ -1,0 +1,9 @@
+huggingface_hub
+pyyaml
+numpy
+pillow
+pyspark
+pandas<3   # PySpark does not fully support pandas 3 yet
+pyarrow
+ultralytics
+streamlit

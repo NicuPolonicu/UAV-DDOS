@@ -1,0 +1,37 @@
+# Single config for the whole pipeline. Teammates with weaker machines: lower max_flights.
+
+dataset:
+  repo_id: benediktkol/DDOS
+  raw_dir: data/raw            # mirrors the Hugging Face layout: data/raw/data/<split>/<env>/<flight>/...
+  lake_dir: data/lake          # Parquet tables written by the Spark stages
+  yolo_dir: data/yolo          # JPEG images + YOLO label files written by stage 3
+  modalities: [image, depth, segmentation]   # flow/ and surfacenormals/ are unused, so skipped
+
+  # Flights to use per split and environment (lowest flight numbers first). null = all.
+  # Available: train 250 neighbourhood + 50 park, validation 15 + 5, test 15 + 5.
+  # One flight = 100 frames, about 225 MB for the three modalities above.
+  max_flights:
+    train:      {neighbourhood: 4, park: 2}
+    validation: {neighbourhood: 1, park: 1}
+    test:       {neighbourhood: 0, park: 0}
+
+labels:
+  min_area_px: 100             # connected components with fewer mask pixels are dropped (speckle; keeps 99.6% of mask pixels)
+  jpeg_quality: 90
+
+training:
+  model: yolo11s.pt            # pretrained weights; yolo11n.pt for weaker GPUs
+  imgsz: 1280                  # native width, helps with thin structures; 640 is about 4x faster
+  epochs: 40
+  patience: 10
+  batch: 16
+  run_name: ddos_yolo11s
+
+inference:
+  weights: runs/detect/ddos_yolo11s/weights/best.pt
+  conf: 0.25
+  batch: 16
+  partitions: 1                # one GPU, so keep this at 1-2
+
+analytics:
+  danger_distance_m: 10        # an obstacle closer than this counts as a near obstacle
